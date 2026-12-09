@@ -2,7 +2,7 @@
 name: sdd-flow
 description: Router and contract for spec-driven development (SDD) with AI coding agents. Use when the user asks to build an app, add a feature, fix a non-trivial bug, or continue a project using SDD, specs, "write the spec first", or when the work spans several files or sessions. Picks a size tier (T0 tiny fix, T1 feature, T2 new product or multi-week) and then runs the matching phase guide. Do not use for questions, explanations, or one-off snippets.
 ---
-# sdd-flow: SDD router (v1.1)
+# sdd-flow: SDD router (v1.2)
 
 Goal: turn a vague idea into a short written contract, build against it in small verified slices, and be able to resume from files, not from chat memory.
 
@@ -34,8 +34,8 @@ Run the steps in `phases/resume.md`: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/co
 - **Do not invent** results, logs, deployments, numbers, prices or business rules. If unknown, ask or mark NOT_RUN / assumption.
 - **Do not weaken tests.** Any change that loosens an assertion must be listed in the report and confirmed by the user.
 - **Defaults are minimal**: use the platform and stack already in the repo or named by the user. Docker, CI/CD, mobile, multi-platform and production hardening are opt-in (T2, or on request).
-- **Ask few questions**, only when the answer changes the product or is irreversible; record reversible assumptions in the spec and proceed. **Ask with interactive forms** (structured choices) whenever a tool for it exists; otherwise use the text form. See `references/interactive-forms.md` (it lists the verified tool per platform: Claude Code `AskUserQuestion`; Codex only if a question tool is in your tool list).
+- **Ask few questions**, only when the answer changes the product or is irreversible; record reversible assumptions in the spec and proceed. **Ask through the Human Interaction Layer (HIL)**: interactive forms (structured choices) whenever a tool for it exists, otherwise the text form. Terms, catalog and record format: `references/hil.md`; form blueprints and per-platform tools: `references/interactive-forms.md` (it lists the verified tool per platform: Claude Code `AskUserQuestion`; Codex only if a question tool is in your tool list).
 - After 3 failed attempts on the same blocker: stop, reassess, mark blocked, continue independent work.
-- Use forms at these points: tier choice, intake interview, spec approval, risk gate (push/deploy/spend/delete), blocker decision, resume choice, test-loosening.
+- HIL forms (F1-F7) at these points: tier choice, intake interview, spec approval, risk gate (push/deploy/spend/delete), blocker decision, resume choice, test-loosening.
 - Speak the user's language. With non-technical users follow `references/plain-language.md`.
 - Update `.sdd/STATE.md` at the end of every session (T2) or task (T1).

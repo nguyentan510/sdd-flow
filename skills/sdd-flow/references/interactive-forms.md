@@ -1,4 +1,5 @@
-# Interactive forms (ask with structured choices, not free-form chat)
+# HIL forms: blueprints and tools (ask with structured choices, not free-form chat)
+Terminology, interaction catalog and record format: `hil.md`.
 
 Use a structured question/choice form at every decision point. People answer by clicking or typing a number, which is faster and less error-prone than free text, and it fits non-technical users.
 

@@ -2,7 +2,7 @@
 name: sdd-flow
 description: Spec-driven development flow for AI coding. Use when the user asks to build an app, add a feature, fix a non-trivial bug, or continue a project using SDD or specs ("write the spec first"), or when work spans several files or sessions. Picks tier T0/T1/T2, runs specify, plan, tasks, analyze, test-first build, verify with evidence, resumes via .sdd/STATE.md, and asks decisions with interactive forms. Not for questions, explanations or one-off snippets.
 ---
-# sdd-flow v1.1 (single-file edition)
+# sdd-flow v1.2 (single-file edition)
 
 Goal: turn a vague idea into a short written contract, build against it in small verified slices, and resume from files, not chat memory.
 
@@ -23,7 +23,10 @@ Unsure -> choose the lower tier and say you can upgrade. The user can force a ti
 - After 3 failed attempts on one blocker: stop, reassess, mark blocked, continue independent work.
 - Speak the user's language. Update `.sdd/STATE.md` at the end of every session (T2) or task (T1).
 
-## 3. Ask with interactive forms
+## 3. Human Interaction Layer (HIL): ask with interactive forms
+HIL is sdd-flow's own name for every point where the AI needs a human (not an industry standard name). It maps onto HITL (human-in-the-loop), MCP elicitation (form/url modes; accept/decline/cancel; never ask passwords, API keys, tokens in a form) and AG-UI interrupts (input_required, confirmation, tool_call; resolved/cancelled).
+Terms: **Interaction** = one request for a human response; **Form** = 1-4 Questions asked together; **Question** = one decision (header <= 12 chars, text, 2-4 Options, one Recommended); **Gate** = blocking Interaction; **Intake** = collects information; **Approval** = asks confirmation; **Risk gate** = approval for push/deploy/publish/spend/delete/outside workspace; **Open question** = could not ask, written as Q-xxx in STATE. Response status: resolved | declined | cancelled; declined or cancelled on a Risk gate = no.
+Catalog: F1 Tier (intake), F2 Intake interview (intake, blocks if key info missing), F3 Spec approval (approval, blocks), F4 Risk gate (blocks), F5 Blocker decision, F6 Resume (approval), F7 Test loosening (approval, blocks). Record each decision where it belongs (spec Clarifications/Changes, decisions.md, STATE, report); T2 may keep an append-only `.sdd/interactions.md` with fields id (I-001), form, kind, phase, asked_at, questions, status, answer (verbatim, no secrets), recorded_in, channel.
 Use a structured question form at every decision point; fall back to text only when no form tool exists.
 - **Claude Code:** tool `AskUserQuestion` (official docs): 1-4 questions per call, 2-4 options each (label + description), `header` <= 12 chars, `multiSelect`, user can type their own answer, NOT available in subagents, may be disabled in background loops.
 - **Codex:** use a question tool such as `request_user_input` only if it is in your tool list. It is not documented in the official Codex docs I could verify; a community post reports it works only in Plan mode (unverified). Otherwise use the text form.
