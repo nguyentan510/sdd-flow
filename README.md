@@ -1,4 +1,4 @@
-# sdd-flow v1.2
+# sdd-flow v1.2.1
 
 ## SDD là gì?
 **SDD (Spec-Driven Development, phát triển theo đặc tả)** là cách làm phần mềm mà **bản mô tả "cần làm gì, thế nào là đúng" được viết và duyệt trước**, rồi mới xây dựng và kiểm chứng theo đúng bản mô tả đó. Với AI lập trình, spec là hợp đồng giữa bạn và AI: bạn không phải đoán AI hiểu gì, AI không phải đoán bạn muốn gì.

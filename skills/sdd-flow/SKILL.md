@@ -2,20 +2,20 @@
 name: sdd-flow
 description: "Spec-driven development (SDD) flow for AI coding agents. Use when the user wants to build an app or product, add a feature, fix a non-trivial bug, refactor, or continue a project, especially with SDD, a spec first, a plan, tasks, tests or verification; or says continue, resume, what's next. Dùng khi người dùng nói: làm app, xây dựng phần mềm, thêm tính năng, sửa lỗi lớn, viết đặc tả (spec) trước, lập kế hoạch, làm tiếp, tiếp tục dự án, đang làm đến đâu, /sdd-flow, $sdd-flow. Picks tier T0/T1/T2, then spec, plan, test-first build, verify with evidence, resume via .sdd/STATE.md, and asks decisions with interactive forms (HIL). Not for pure questions, explanations or one-off snippets."
 ---
-# sdd-flow: SDD router (v1.2)
+# sdd-flow: SDD router (v1.2.1)
 
 Goal: turn a vague idea into a short written contract, build against it in small verified slices, and be able to resume from files, not from chat memory.
 
 ## 1. Pick the tier first (say it to the user in one plain sentence)
 | Tier | When | Files created |
 |---|---|---|
-| **T0 Fix** | One small change, obvious cause, <= ~3 files | None. Write goal / change / test in chat, run the check, report. |
+| **T0 Fix** | One small change, obvious cause, <= ~3 files | None. Write goal / change / test in chat, run the check, report. No test exists: run the nearest check (lint/build/open the page) and say plainly "no automated test". |
 | **T1 Feature** | A feature or bug needing several files or decisions | `.sdd/features/<name>/spec.md` + `tasks.md` |
 | **T2 Product** | New product, or work expected to span sessions | Full `.sdd/` layout (see `references/layout.md`) |
-When unsure, choose the lower tier and say you can upgrade. The user can force a tier ("use T2").
+Always say the tier in one sentence; show form F1 only when you genuinely cannot decide (unsure: choose the lower tier and say you can upgrade). The user can force a tier ("use T2").
 
 ## 2. Start of every session (T1/T2)
-Run the steps in `phases/resume.md`: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/constitution.md`, then only the files STATE.md points to. If `.sdd/` does not exist and tier is T1/T2, start with `phases/specify.md`.
+Run the steps in `phases/resume.md`: read `AGENTS.md`, `.sdd/STATE.md` (T1 and T2 alike), `.sdd/constitution.md` (T2 only), then only the files STATE.md points to. If `.sdd/` does not exist and tier is T1/T2, start with `phases/specify.md`.
 
 ## 3. Six phases (read the phase file before each phase)
 1. **Specify** (`phases/specify.md`): requirements + acceptance criteria + clarifications. Gate: user approves a plain-language summary.
@@ -37,5 +37,7 @@ Run the steps in `phases/resume.md`: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/co
 - **Ask few questions**, only when the answer changes the product or is irreversible; record reversible assumptions in the spec and proceed. **Ask through the Human Interaction Layer (HIL)**: interactive forms (structured choices) whenever a tool for it exists, otherwise the text form. Terms, catalog and record format: `references/hil.md`; form blueprints and per-platform tools: `references/interactive-forms.md` (it lists the verified tool per platform: Claude Code `AskUserQuestion`; Codex only if a question tool is in your tool list).
 - After 3 failed attempts on the same blocker: stop, reassess, mark blocked, continue independent work.
 - HIL forms (F1-F7) at these points: tier choice, intake interview, spec approval, risk gate (push/deploy/spend/delete), blocker decision, resume choice, test-loosening.
+- **No form tool** (subagent, background, unattended): never treat silence as yes. At F3/F4/F7 write the question to STATE.md "Open questions", do the independent safe work (never the gated step), and ask at the next interactive moment. "Don't ask me anything" from the user lets you choose reversible technical options (record them as D-xxx/A-xxx) but never waives F3 spec approval for business rules, nor any F4 risk gate.
+- **A user pastes a secret** (key, password, token) in chat: do not use or repeat it; tell them to rotate it, read it from an environment variable named in `.env.example`, and continue without it.
 - Speak the user's language. With non-technical users follow `references/plain-language.md`.
 - Update `.sdd/STATE.md` at the end of every session (T2) or task (T1).
