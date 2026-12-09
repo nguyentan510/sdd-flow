@@ -121,5 +121,71 @@ class T(unittest.TestCase):
         r = subprocess.run([sys.executable, "-I", str(Path(v.__file__)), ".sdd/verification.json", "--root", "."], cwd=d, capture_output=True, text=True)
         self.assertEqual(r.returncode, 10, r.stdout + r.stderr)  # stale: sha differs from HEAD
 
+    # ---- layout v2: milestones, area ids, evidence relative to the milestone folder
+    def _t2(self, spec_reqs=("REQ-001", "REQ-002"), road=None, ev_reqs=("REQ-001",), evidence="logs/T-M1-001.txt", archived=False):
+        import tempfile, json
+        d = Path(tempfile.mkdtemp()); s = d / ".sdd"; m = s / "milestones/M1"; (m / "logs").mkdir(parents=True)
+        (s / "spec.md").write_text("---\nspec_version: 1\n---\n" + "\n".join("### %s t" % r for r in spec_reqs))
+        (s / "roadmap.md").write_text(road or "## M1 a  (status: active)\n- REQ: REQ-001\n## M2 b\n- REQ: REQ-002\n")
+        (m / "logs/T-M1-001.txt").write_text("ok")
+        ev = {"spec_version": 1, "requirements": [{"id": r, "checks": ["T-M1-001"]} for r in ev_reqs],
+              "checks": [{"id": "T-M1-001", "status": "PASS", "command": "x", "exit_code": 0, "evidence": evidence}], "critical_blockers": []}
+        (m / "verification.json").write_text(json.dumps(ev))
+        if archived:
+            (s / "archive").mkdir(); (m).rename(s / "archive/M1")
+        return d
+    def _run(self, d, *extra, ev=".sdd/milestones/M1/verification.json"):
+        import subprocess
+        ev = str(Path(d) / ev)
+        return subprocess.run([sys.executable, "-I", str(Path(v.__file__).resolve()), ev, "--root", str(d), *extra], cwd="/", capture_output=True, text=True)
+    def test_milestone_ignores_other_milestone_reqs(self):
+        d = self._t2()
+        r = self._run(d)  # whole-spec check: REQ-002 is absent from this evidence
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        r = self._run(d, "--milestone", "M1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    def test_milestone_still_requires_its_own_reqs(self):
+        d = self._t2(road="## M1 a\n- REQ: REQ-001, REQ-002\n")
+        self.assertEqual(self._run(d, "--milestone", "M1").returncode, 2)
+    def test_milestone_unknown_or_no_roadmap(self):
+        d = self._t2()
+        r = self._run(d, "--milestone", "M9")
+        self.assertEqual(r.returncode, 2); self.assertIn("M9", r.stderr)
+        (d / ".sdd/roadmap.md").unlink()
+        self.assertEqual(self._run(d, "--milestone", "M1").returncode, 2)
+    def test_evidence_relative_to_milestone_folder_survives_archive(self):
+        d = self._t2(archived=True)
+        r = self._run(d, "--milestone", "M1", ev=".sdd/archive/M1/verification.json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    def test_missing_relative_evidence_still_fails(self):
+        d = self._t2(evidence="logs/nope.txt")
+        self.assertEqual(self._run(d, "--milestone", "M1").returncode, 11)
+    def test_milestone_reqs_parser_and_area_ids(self):
+        rd = "## M1 a\n- REQ: REQ-ORD-001, REQ-002\n- Goal: mentions REQ-009 here\n## Later\n- REQ: REQ-005\n"
+        self.assertEqual(v.milestone_reqs(rd, "M1"), {"REQ-ORD-001", "REQ-002"})
+        self.assertIsNone(v.milestone_reqs(rd, "M2"))
+        d = base(); d["requirements"] = [{"id": "REQ-ORD-001", "checks": ["T-1"]}]
+        self.assertEqual(v.evaluate(d, spec_text="### REQ-ORD-001 x")[0], "VERIFIED")
+        with self.assertRaises(v.Invalid): v.evaluate(d, spec_text="### REQ-ORD-001 x\n### REQ-INV-002 y")
+    def test_shipped_template_is_valid(self):
+        import json
+        t = json.loads((Path(v.__file__).resolve().parents[1] / "assets/templates/verification.json").read_text())
+        self.assertEqual(v.evaluate(t, spec_text="### REQ-001 a\n### REQ-002 b")[0], "VERIFIED")
+    def test_na_check_does_not_block(self):
+        d = base(); d["checks"].append({"id": "T-lint", "kind": "na", "status": "NOT_RUN", "command": "lint: not configured", "exit_code": None, "evidence": "no linter in this project"})
+        self.assertEqual(v.evaluate(d)[0], "VERIFIED")
+        d["checks"][1].update(status="FAIL", exit_code=1)  # a failing check cannot hide behind kind na
+        with self.assertRaises(v.Invalid): v.evaluate(d)
+        d["checks"][1].pop("kind")  # without kind na the NOT_RUN unlinked check gives PARTIAL
+        d["checks"][1].update(status="NOT_RUN", exit_code=None)
+        self.assertEqual(v.evaluate(d)[0], "PARTIAL")
+    def test_placeholder_run_at_is_partial(self):
+        d = base(); d["checks"][0]["run_at"] = "2026-01-01T00:00:00Z"
+        r = v.evaluate(d); self.assertEqual(r[0], "PARTIAL"); self.assertIn("run_at", r[1][0])
+        d["checks"][0]["run_at"] = "yesterday"
+        self.assertEqual(v.evaluate(d)[0], "PARTIAL")
+        d["checks"][0]["run_at"] = "2026-12-09T08:41:07Z"
+        self.assertEqual(v.evaluate(d)[0], "VERIFIED")
+
 if __name__ == "__main__":
     unittest.main()

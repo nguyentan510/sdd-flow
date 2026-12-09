@@ -2,11 +2,12 @@
   "spec_version": 1,
   "commit_sha": "<git rev-parse HEAD or null>",
   "requirements": [
-    {"id": "REQ-001", "scope": "in", "checks": ["T-001"]},
-    {"id": "REQ-002", "scope": "out", "reason": "deferred to a later release", "checks": []}
+    {"id": "REQ-001", "scope": "in", "checks": ["T-M1-001"]},
+    {"id": "REQ-002", "scope": "out", "reason": "moved to M2", "checks": []}
   ],
   "checks": [
-    {"id": "T-001", "status": "PASS", "command": "npm test -- order", "exit_code": 0, "run_at": "2026-01-01T00:00:00Z", "evidence": ".sdd/logs/T-001.txt"}
+    {"id": "T-M1-001-red", "kind": "red", "status": "FAIL", "command": "npm test -- order", "exit_code": 1, "run_at": "2026-01-01T09:12:44Z", "evidence": "logs/T-M1-001-red.txt"},
+    {"id": "T-M1-001", "status": "PASS", "command": "npm test -- order", "exit_code": 0, "run_at": "2026-01-01T09:15:31Z", "evidence": "logs/T-M1-001.txt"}
   ],
   "critical_blockers": []
 }

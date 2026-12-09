@@ -7,7 +7,7 @@ spec_version: 1
 **Constraints:** <budget, platform, deadlines>
 
 ## Requirements
-### REQ-001 <short title>  (priority: must | should | could, status: active)
+### REQ-001 <short title>  (priority: must | should | could, status: active)   <!-- team mode: REQ-ORD-001; milestone is set in roadmap.md, not here -->
 - Behavior: <what the user can do>
 - Acceptance: GIVEN <state> WHEN <action> THEN <observable result>
 - Errors: <what happens when it fails or input is invalid>

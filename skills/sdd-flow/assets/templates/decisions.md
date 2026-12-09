@@ -1,3 +1,3 @@
-# Decisions (append-only)
+# Decisions (append-only; union-merge in team mode)
 ## D-001 YYYY-MM-DD <title>  (status: active | superseded-by D-00x)
 Context: ... Options: A / B. Decision: ... Consequence: ...

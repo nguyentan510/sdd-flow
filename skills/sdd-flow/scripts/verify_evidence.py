@@ -12,7 +12,20 @@ import sys
 from pathlib import Path
 
 STATUSES = ("PASS", "FAIL", "NOT_RUN")
-REQ_RE = re.compile(r"\bREQ-\d+\b")
+REQ_RE = re.compile(r"\bREQ-(?:[A-Z][A-Z0-9]{1,4}-)?\d+\b")
+MS_RE = re.compile(r"^##\s+(M\d+)\b.*$", re.M)
+
+
+def milestone_reqs(roadmap_text, ms):
+    """REQ ids listed on the `- REQ:` lines of milestone `ms` in roadmap.md; None if the milestone is absent."""
+    heads = list(MS_RE.finditer(roadmap_text))
+    for h in heads:
+        if h.group(1) == ms:
+            nxt = re.search(r"^## ", roadmap_text[h.end():], re.M)  # any heading ends the block (also `## Later`)
+            end = h.end() + nxt.start() if nxt else len(roadmap_text)
+            block = roadmap_text[h.end():end]
+            return set(REQ_RE.findall("\n".join(l for l in block.splitlines() if l.lstrip("- ").startswith("REQ:"))))
+    return None
 
 
 class Invalid(Exception):
@@ -37,7 +50,7 @@ def changed_outside_sdd(root, old, new):
     return any(f and not f.startswith(".sdd/") for f in r.stdout.splitlines())
 
 
-def evaluate(data, spec_text=None, root=None, head=None):
+def evaluate(data, spec_text=None, root=None, head=None, only_reqs=None, evidence_dir=None):
     """Return (verdict, notes). Raise Invalid on malformed input."""
     if not isinstance(data, dict):
         raise Invalid("top level must be an object")
@@ -68,10 +81,16 @@ def evaluate(data, spec_text=None, root=None, head=None):
             raise Invalid(cid + ": FAIL requires a non-zero integer exit_code")
         if st == "NOT_RUN" and ec is not None:
             raise Invalid(cid + ": NOT_RUN requires exit_code null")
+        if st != "NOT_RUN" and "run_at" in c:  # absent = old evidence files, accepted; present must look real
+            ra = c["run_at"]
+            if not (isinstance(ra, str) and re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", ra)) or ra.endswith("T00:00:00Z"):
+                notes.append(cid + ": run_at missing or a placeholder (use date -u +%FT%TZ at run time)")
         if st != "NOT_RUN" and root is not None:
             p = Path(c["evidence"])
             if not p.is_absolute():
                 p = Path(root) / p
+                if not p.is_file() and evidence_dir is not None:  # path relative to the evidence file (survives git mv to archive/)
+                    p = Path(evidence_dir) / c["evidence"]
             if not p.is_file() or p.stat().st_size == 0:
                 notes.append(cid + ": evidence file missing or empty (" + c["evidence"] + ")")
                 st = "FAIL"
@@ -108,13 +127,23 @@ def evaluate(data, spec_text=None, root=None, head=None):
     if not per_req:
         raise Invalid("no in-scope requirements")
     if spec_text is not None:
-        missing = sorted(set(REQ_RE.findall(spec_text)) - seen)
+        expected = set(REQ_RE.findall(spec_text))
+        if only_reqs is not None:  # milestone verify: other milestones' REQs are not required here
+            expected &= only_reqs
+            for x in sorted(only_reqs - set(REQ_RE.findall(spec_text))):
+                notes.append(x + ": listed in roadmap milestone but not defined in spec (not checked)")
+        missing = sorted(expected - seen)
         if missing:
             raise Invalid("REQ in spec but absent from evidence: " + ", ".join(missing))
     red = {c["id"] for c in checks if c.get("kind") == "red"}
+    # kind "na": a check that does not apply (e.g. no linter configured): listed with its reason, NOT_RUN, ignored by the verdict
+    na = {c["id"] for c in checks if c.get("kind") == "na" and c.get("status") == "NOT_RUN"}
+    for c in checks:
+        if c.get("kind") == "na" and c["id"] not in na:
+            raise Invalid(c["id"] + ": kind na must have status NOT_RUN")
     unlinked_fail = unlinked_notrun = False
     for cid in status:
-        if cid not in used and cid not in red:
+        if cid not in used and cid not in red and cid not in na:
             notes.append(cid + ": check linked to no in-scope requirement (" + status[cid] + ")")
             # lint/build/typecheck checks are mandatory even when no REQ links them
             unlinked_fail |= status[cid] == "FAIL"
@@ -145,6 +174,7 @@ def main(argv=None):
     ap.add_argument("evidence")
     ap.add_argument("--spec", help="spec.md to cross-check REQ ids (default: auto-detect under .sdd/)")
     ap.add_argument("--root", help="project root; evidence paths are checked against it")
+    ap.add_argument("--milestone", help="T2: verify only this milestone (e.g. M1); its REQ list is read from .sdd/roadmap.md")
     ap.add_argument("--head", help="current git HEAD sha (default: git rev-parse HEAD in --root)")
     a = ap.parse_args(argv)
     root = Path(a.root or ".")
@@ -165,10 +195,20 @@ def main(argv=None):
                 a.head = r.stdout.strip()
         except (OSError, subprocess.SubprocessError):
             pass
+    only = None
+    if a.milestone:
+        rm = root / ".sdd" / "roadmap.md"
+        if not rm.is_file():
+            print("Invalid evidence: --milestone needs " + str(rm), file=sys.stderr)
+            return 2
+        only = milestone_reqs(rm.read_text(encoding="utf-8"), a.milestone)
+        if only is None:
+            print("Invalid evidence: milestone " + a.milestone + " not found in roadmap.md", file=sys.stderr)
+            return 2
     try:
         data = json.loads(Path(a.evidence).read_text(encoding="utf-8"))
         spec = Path(a.spec).read_text(encoding="utf-8") if a.spec else None
-        verdict, notes = evaluate(data, spec, a.root, a.head)
+        verdict, notes = evaluate(data, spec, a.root, a.head, only, Path(a.evidence).resolve().parent)
     except (Invalid, ValueError, OSError, RecursionError) as e:
         print("Invalid evidence:", e, file=sys.stderr)
         return 2
