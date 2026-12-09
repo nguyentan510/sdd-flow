@@ -1,0 +1,12 @@
+{
+  "spec_version": 1,
+  "commit_sha": "<git rev-parse HEAD or null>",
+  "requirements": [
+    {"id": "REQ-001", "scope": "in", "checks": ["T-001"]},
+    {"id": "REQ-002", "scope": "out", "reason": "deferred to a later release", "checks": []}
+  ],
+  "checks": [
+    {"id": "T-001", "status": "PASS", "command": "npm test -- order", "exit_code": 0, "run_at": "2026-01-01T00:00:00Z", "evidence": ".sdd/logs/T-001.txt"}
+  ],
+  "critical_blockers": []
+}

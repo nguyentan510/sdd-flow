@@ -1,0 +1,6 @@
+# Architecture and security
+- Compare stack candidates by requirements, existing code, runtime availability, maintenance, licensing, cost and deployment constraints. Record tradeoffs as ADRs; avoid speculative microservices.
+- Define module boundaries, API request/response/error contracts, schema constraints, migration compatibility, authorization matrix, and dependency failure behavior. For UI include responsive states, keyboard access, loading/empty/error states and accessible labels.
+- Threat-model trust boundaries and sensitive data. Enforce server-side authorization, input validation, safe output encoding, parameterized queries, least privilege, secret redaction, rate limits and secure defaults. Consider CSRF, SSRF, XSS, injection, file upload validation and tenant isolation as applicable.
+- For AI apps isolate provider adapters, validate model output, defend against prompt injection, restrict tool permissions, set cost/time limits and retries, handle content safety and data retention. Use idempotency for paid jobs, bounded queues and cancellation where applicable. Never assume API availability or OAuth entitlement.
+- Pin compatible dependencies, inspect licenses and known vulnerabilities with available tooling. Do not claim scans that were not run. Document data lifecycle, observability, recovery and performance targets.
