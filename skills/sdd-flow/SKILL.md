@@ -1,8 +1,8 @@
 ---
 name: sdd-flow
-description: Router and contract for spec-driven development (SDD) with AI coding agents. Use when the user asks to build an app, add a feature, fix a non-trivial bug, or continue a project using SDD, specs, "write the spec first", or when the work spans several files or sessions. Picks a size tier (T0 tiny fix, T1 feature, T2 new product or multi-week) and hands off to sdd-specify, sdd-build, sdd-verify or sdd-resume. Do not use for questions, explanations, or one-off snippets.
+description: Router and contract for spec-driven development (SDD) with AI coding agents. Use when the user asks to build an app, add a feature, fix a non-trivial bug, or continue a project using SDD, specs, "write the spec first", or when the work spans several files or sessions. Picks a size tier (T0 tiny fix, T1 feature, T2 new product or multi-week) and then runs the matching phase guide. Do not use for questions, explanations, or one-off snippets.
 ---
-# sdd-flow: SDD router (v1.0)
+# sdd-flow: SDD router (v1.1)
 
 Goal: turn a vague idea into a short written contract, build against it in small verified slices, and be able to resume from files, not from chat memory.
 
@@ -15,15 +15,15 @@ Goal: turn a vague idea into a short written contract, build against it in small
 When unsure, choose the lower tier and say you can upgrade. The user can force a tier ("use T2").
 
 ## 2. Start of every session (T1/T2)
-Run the `sdd-resume` skill steps: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/constitution.md`, then only the files STATE.md points to. If `.sdd/` does not exist and tier is T1/T2, start with `sdd-specify`.
+Run the steps in `phases/resume.md`: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/constitution.md`, then only the files STATE.md points to. If `.sdd/` does not exist and tier is T1/T2, start with `phases/specify.md`.
 
-## 3. Six phases (details in the sub-skills)
-1. **Specify** (`sdd-specify`): requirements + acceptance criteria + clarifications. Gate: user approves a plain-language summary.
-2. **Plan** (`sdd-build`): architecture, contracts, security, decisions. T2 only; T1 uses a 5-line plan inside spec.md.
-3. **Tasks** (`sdd-build`): vertical slices, each task has a test written first.
-4. **Analyze** (`sdd-build`): quality check of requirements + cross-check spec/plan/tasks. Hard gate before code.
-5. **Build** (`sdd-build`): red, green, full checks, per slice.
-6. **Verify** (`sdd-verify`): evidence + verdict VERIFIED / PARTIAL / BLOCKED.
+## 3. Six phases (read the phase file before each phase)
+1. **Specify** (`phases/specify.md`): requirements + acceptance criteria + clarifications. Gate: user approves a plain-language summary.
+2. **Plan** (`phases/build.md`): architecture, contracts, security, decisions. T2 only; T1 uses a 5-line plan inside spec.md.
+3. **Tasks** (`phases/build.md`): vertical slices, each task has a test written first.
+4. **Analyze** (`phases/build.md`): quality check of requirements + cross-check spec/plan/tasks. Hard gate before code.
+5. **Build** (`phases/build.md`): red, green, full checks, per slice.
+6. **Verify** (`phases/verify.md`): evidence + verdict VERIFIED / PARTIAL / BLOCKED.
 (Mapping to the old 9 stages: Clarify and Checklist are folded into Specify and Analyze; Test is folded into Tasks and Build; Converge is Verify.)
 
 ## 4. Contract (always applies)
@@ -34,7 +34,8 @@ Run the `sdd-resume` skill steps: read `AGENTS.md`, `.sdd/STATE.md`, `.sdd/const
 - **Do not invent** results, logs, deployments, numbers, prices or business rules. If unknown, ask or mark NOT_RUN / assumption.
 - **Do not weaken tests.** Any change that loosens an assertion must be listed in the report and confirmed by the user.
 - **Defaults are minimal**: use the platform and stack already in the repo or named by the user. Docker, CI/CD, mobile, multi-platform and production hardening are opt-in (T2, or on request).
-- **Ask few questions**, only when the answer changes the product or is irreversible; record reversible assumptions in the spec and proceed.
+- **Ask few questions**, only when the answer changes the product or is irreversible; record reversible assumptions in the spec and proceed. **Ask with interactive forms** (structured choices) whenever a tool for it exists; otherwise use the text form. See `references/interactive-forms.md` (it lists the verified tool per platform: Claude Code `AskUserQuestion`; Codex only if a question tool is in your tool list).
 - After 3 failed attempts on the same blocker: stop, reassess, mark blocked, continue independent work.
+- Use forms at these points: tier choice, intake interview, spec approval, risk gate (push/deploy/spend/delete), blocker decision, resume choice, test-loosening.
 - Speak the user's language. With non-technical users follow `references/plain-language.md`.
 - Update `.sdd/STATE.md` at the end of every session (T2) or task (T1).

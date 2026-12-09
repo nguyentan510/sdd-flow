@@ -11,7 +11,7 @@ CLAUDE.md                 # one line: @AGENTS.md
   plan.md                 # T2 architecture, contracts, security, rollback
   tasks.md                # T2 tasks (T1: features/<name>/tasks.md)
   decisions.md            # append-only short ADRs: D-001 date, context, decision, consequence, status (active/superseded-by)
-  verification.json       # evidence (see sdd-verify)
+  verification.json       # evidence (see phases/verify.md)
   logs/                   # raw command output referenced by evidence (gitignore if sensitive)
   report.md               # regenerated at verify, never appended
   archive/                # finished tasks, old STATE history, old evidence, summarized

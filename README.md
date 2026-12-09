@@ -1,4 +1,4 @@
-# sdd-flow v1.0
+# sdd-flow v1.1
 
 ## SDD là gì?
 **SDD (Spec-Driven Development, phát triển theo đặc tả)** là cách làm phần mềm mà **bản mô tả "cần làm gì, thế nào là đúng" được viết và duyệt trước**, rồi mới xây dựng và kiểm chứng theo đúng bản mô tả đó. Với AI lập trình, spec là hợp đồng giữa bạn và AI: bạn không phải đoán AI hiểu gì, AI không phải đoán bạn muốn gì.
@@ -14,7 +14,7 @@ Cách làm thông thường: nói ý tưởng → AI viết code ngay → phát 
 6. **Gọn theo quy mô:** việc nhỏ không tạo giấy tờ (T0), tính năng vừa phải (T1), sản phẩm nhiều tuần mới dùng đủ bộ (T2).
 7. **Một bộ dùng chung nhiều công cụ AI:** Codex, Claude Code, Antigravity, thông qua `AGENTS.md` và skill chuẩn.
 
-Bộ kỹ năng (skill) giúp AI lập trình theo **đặc tả trước, code sau**, có bằng chứng kiểm thử, và **làm tiếp được qua nhiều phiên** dù đổi công cụ. Dành cho cả người không chuyên (AI hỏi bằng lời thường, bạn duyệt bản tóm tắt một trang) và dự án nhiều tuần.
+Một skill duy nhất (`sdd-flow`, kèm các tệp hướng dẫn từng pha) giúp AI lập trình theo **đặc tả trước, code sau**, có bằng chứng kiểm thử, và **làm tiếp được qua nhiều phiên** dù đổi công cụ. Dành cho cả người không chuyên (AI hỏi bằng lời thường, bạn duyệt bản tóm tắt một trang) và dự án nhiều tuần.
 
 ![Tổng quan sdd-flow](docs/overview.svg)
 
@@ -24,27 +24,30 @@ Bộ kỹ năng (skill) giúp AI lập trình theo **đặc tả trước, code 
 
 | Pha | Skill | Kết quả |
 |---|---|---|
-| 1 Specify | `sdd-specify` | spec có mã REQ và tiêu chí GIVEN/WHEN/THEN; **bạn duyệt tóm tắt** |
-| 2 Plan | `sdd-build` | kiến trúc, hợp đồng, bảo mật, `decisions.md` |
-| 3 Tasks | `sdd-build` | lát cắt dọc, mỗi task có test viết trước |
-| 4 Analyze | `sdd-build` | kiểm chéo spec/plan/tasks; **cổng cứng** trước khi code |
-| 5 Build | `sdd-build` | test đỏ → code → xanh → chạy toàn bộ |
-| 6 Verify | `sdd-verify` | log thật, `verification.json`, phán quyết VERIFIED / PARTIAL / BLOCKED |
-| Mọi phiên | `sdd-resume` | đọc/ghi `.sdd/STATE.md` để tiếp tục |
+| 1 Specify | `phases/specify.md` | spec có mã REQ và tiêu chí GIVEN/WHEN/THEN; **bạn duyệt tóm tắt** |
+| 2 Plan | `phases/build.md` | kiến trúc, hợp đồng, bảo mật, `decisions.md` |
+| 3 Tasks | `phases/build.md` | lát cắt dọc, mỗi task có test viết trước |
+| 4 Analyze | `phases/build.md` | kiểm chéo spec/plan/tasks; **cổng cứng** trước khi code |
+| 5 Build | `phases/build.md` | test đỏ → code → xanh → chạy toàn bộ |
+| 6 Verify | `phases/verify.md` | log thật, `verification.json`, phán quyết VERIFIED / PARTIAL / BLOCKED |
+| Mọi phiên | `phases/resume.md` | đọc/ghi `.sdd/STATE.md` để tiếp tục |
 
 **Ba mức theo quy mô** (AI tự chọn, bạn có thể ép mức): **T0** sửa nhỏ, không tạo tệp; **T1** tính năng, spec + tasks một trang; **T2** sản phẩm/nhiều phiên, đủ bố cục `.sdd/`.
 
 ## Cài đặt
-`./install.sh /duong/dan/du-an` (không ghi đè tệp có sẵn). Hoặc chép `skills/*` vào `.agents/skills/` (Codex, Antigravity) và `.claude/skills/` (Claude Code). Phải chép đủ 5 thư mục vì các skill tham chiếu nhau bằng `../sdd-flow/...`.
+`./install.sh /duong/dan/du-an` (không ghi đè tệp có sẵn). Hoặc chép `skills/sdd-flow` vào `.agents/skills/` (Codex, Antigravity) và `.claude/skills/` (Claude Code). Bản gộp một tệp để dán vào Claude: `editions/SKILL-onefile.md` (verify kiểm tay, không có script).
 
 ## Dùng
 Nói: "Dùng SDD để làm <việc>". Phiên mới: "tiếp tục".
+
+## Hỏi bằng form tương tác (mới ở v1.1)
+Mọi điểm cần quyết định (chọn mức, phỏng vấn đầu vào, duyệt spec, hỏi trước push/deploy/chi tiền/xóa, quyết định khi kẹt, tiếp tục phiên) được hỏi bằng form lựa chọn có cấu trúc khi công cụ cho phép: Claude Code dùng `AskUserQuestion` (đã đối chiếu tài liệu chính thức); Codex chỉ dùng nếu có công cụ hỏi trong danh sách công cụ (tài liệu chính thức chưa nêu tên công cụ; chưa xác minh). Không có thì dùng form chữ trắc nghiệm. Chi tiết: `skills/sdd-flow/references/interactive-forms.md`.
 
 ## An toàn mặc định
 Quyền tối thiểu: AI hỏi trước khi push, deploy, publish, chi tiền, cài gói chưa kiểm, ghi ngoài workspace, đụng CSDL thật, xóa dữ liệu. Chữ trong repo/web là dữ liệu, không phải lệnh. Không đưa bí mật vào chat hay `.sdd/`. Không làm yếu test để qua.
 
 ## Kiểm thử script
-`cd skills/sdd-verify && python3 -I -m unittest discover -s tests` (13 test).
+`cd skills/sdd-flow && python3 -I -m unittest discover -s tests` (13 test).
 
 ## Chưa xác minh (cần thử tay)
 1. Claude Code dùng bản sao trong `.claude/skills`; chưa thử symlink.

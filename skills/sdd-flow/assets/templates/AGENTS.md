@@ -17,3 +17,4 @@
 - Never put secrets in files or chat; use environment variables (names listed in `.env.example`).
 - Do not weaken or delete tests to make them pass.
 - Do not invent results; report what was actually run.
+- Ask decisions with structured forms when your tool has one (Claude Code: AskUserQuestion); otherwise numbered text choices. Never ask for secrets.
