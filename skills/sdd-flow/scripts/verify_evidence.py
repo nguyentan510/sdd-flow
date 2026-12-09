@@ -149,7 +149,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = Path(a.root or ".")
     if not a.spec:  # auto-detect: T2 .sdd/spec.md, or the only T1 .sdd/features/*/spec.md
-        found = [p for p in [root / ".sdd" / "spec.md"] if p.is_file()] or sorted(root.glob(".sdd/features/*/spec.md"))
+        found = [p for p in [root / ".sdd" / "spec.md"] if p.is_file()] + sorted(root.glob(".sdd/features/*/spec.md"))
+        if len(found) > 1:
+            print("Invalid evidence: several specs found (" + ", ".join(str(p) for p in found)
+                  + "); pass --spec <path> to choose which one this evidence covers", file=sys.stderr)
+            return 2
         if len(found) == 1:
             a.spec = str(found[0])
         else:

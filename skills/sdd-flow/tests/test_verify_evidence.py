@@ -91,6 +91,22 @@ class T(unittest.TestCase):
         self.assertEqual(v.evaluate(data, root=d, head=head)[0], "VERIFIED")
         (d / "app.py").write_text("2"); sh("git", "commit", "-qam", "code2")
         self.assertEqual(v.evaluate(data, root=d, head=sh("git", "rev-parse", "HEAD"))[0], "PARTIAL")
+    def test_cli_multiple_specs_requires_spec_flag(self):
+        import subprocess, tempfile, json
+        d = Path(tempfile.mkdtemp()); (d / ".sdd/logs").mkdir(parents=True)
+        for n in ("a", "b"):
+            (d / ".sdd/features" / n).mkdir(parents=True)
+            (d / ".sdd/features" / n / "spec.md").write_text("---\nspec_version: 1\n---\nREQ-001")
+        (d / ".sdd/logs/a.txt").write_text("ok")
+        ev = base(); ev["spec_version"] = 1; ev["checks"][0]["evidence"] = ".sdd/logs/a.txt"
+        (d / ".sdd/verification.json").write_text(json.dumps(ev))
+        cmd = [sys.executable, "-I", str(Path(v.__file__).resolve()), ".sdd/verification.json", "--root", "."]
+        r = subprocess.run(cmd, cwd=d, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("--spec", r.stderr)
+        self.assertNotIn("VERIFIED", r.stdout)
+        r = subprocess.run(cmd + ["--spec", ".sdd/features/a/spec.md"], cwd=d, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
     def test_cli_autodetect_t1_spec_and_head(self):
         import subprocess, tempfile, json
         d = Path(tempfile.mkdtemp())
