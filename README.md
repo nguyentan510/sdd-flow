@@ -37,6 +37,14 @@ Một skill duy nhất (`sdd-flow`, kèm các tệp hướng dẫn từng pha) g
 ## Cài đặt
 `./install.sh /duong/dan/du-an` (không ghi đè tệp có sẵn). Hoặc chép `skills/sdd-flow` vào `.agents/skills/` (Codex, Antigravity) và `.claude/skills/` (Claude Code). Bản gộp một tệp để dán vào Claude: `editions/SKILL-onefile.md` (verify kiểm tay, không có script).
 
+## Cách gọi skill
+| Công cụ | Gọi trực tiếp | Ghi chú |
+|---|---|---|
+| Claude Code | `/sdd-flow` | skill gọi bằng `/tên-skill` (tài liệu Claude Code) |
+| Codex | `$sdd-flow` hoặc `/skills` | theo tài liệu Codex |
+| Antigravity | `/sdd-flow` | mỗi skill là một lệnh slash (theo tài liệu Antigravity) |
+Không cần gọi tên: nói bằng lời thường như "làm app quản lý đơn", "thêm tính năng", "viết spec trước", "tiếp tục dự án" thì mô tả skill giúp model tự nhận ra. Chưa kiểm tra tự kích hoạt trên từng công cụ thật.
+
 ## Dùng
 Nói: "Dùng SDD để làm <việc>". Phiên mới: "tiếp tục".
 

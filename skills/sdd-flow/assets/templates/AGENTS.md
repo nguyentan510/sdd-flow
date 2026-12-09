@@ -6,7 +6,7 @@
 
 ## How to start every session
 1. Read `.sdd/STATE.md` first, then `.sdd/constitution.md`, then only the files STATE.md lists.
-2. Use the `sdd-flow` skill for any non-trivial work. If your tool has no skills, follow `.agents/skills/sdd-flow/SKILL.md` by reading it.
+2. Mọi việc không nhỏ đều dùng skill `sdd-flow` (use the `sdd-flow` skill for any non-trivial work). If your tool has no skills, follow `.agents/skills/sdd-flow/SKILL.md` by reading it.
 3. At the end of the session update `.sdd/STATE.md`.
 
 ## Commands

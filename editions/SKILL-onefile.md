@@ -1,6 +1,6 @@
 ---
 name: sdd-flow
-description: Spec-driven development flow for AI coding. Use when the user asks to build an app, add a feature, fix a non-trivial bug, or continue a project using SDD or specs ("write the spec first"), or when work spans several files or sessions. Picks tier T0/T1/T2, runs specify, plan, tasks, analyze, test-first build, verify with evidence, resumes via .sdd/STATE.md, and asks decisions with interactive forms. Not for questions, explanations or one-off snippets.
+description: "Spec-driven development (SDD) flow for AI coding agents. Use when the user wants to build an app or product, add a feature, fix a non-trivial bug, refactor, or continue a project, especially with SDD, a spec first, a plan, tasks, tests or verification; or says continue, resume, what's next. Dùng khi người dùng nói: làm app, xây dựng phần mềm, thêm tính năng, sửa lỗi lớn, viết đặc tả (spec) trước, lập kế hoạch, làm tiếp, tiếp tục dự án, đang làm đến đâu, /sdd-flow, $sdd-flow. Picks tier T0/T1/T2, then spec, plan, test-first build, verify with evidence, resume via .sdd/STATE.md, and asks decisions with interactive forms (HIL). Not for pure questions, explanations or one-off snippets."
 ---
 # sdd-flow v1.2 (single-file edition)
 
