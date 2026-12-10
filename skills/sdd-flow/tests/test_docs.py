@@ -26,6 +26,17 @@ class DocsConsistency(unittest.TestCase):
         onefile = (REPO / "editions" / "SKILL-onefile.md").read_text(encoding="utf-8")
         self.assertIn("Response standard (RS)", onefile)
 
+    def test_group_a_rules_present(self):
+        resume = (ROOT / "phases" / "resume.md").read_text(encoding="utf-8")
+        build = (ROOT / "phases" / "build.md").read_text(encoding="utf-8")
+        resp = (ROOT / "references" / "response.md").read_text(encoding="utf-8")
+        onefile = (REPO / "editions" / "SKILL-onefile.md").read_text(encoding="utf-8")
+        self.assertIn("Baseline check", resume)
+        self.assertIn("One task at a time", build)
+        self.assertIn("RS-6", resp)
+        self.assertIn("Baseline check", onefile)
+        self.assertIn("Notification budget", onefile)
+
 
 if __name__ == "__main__":
     unittest.main()

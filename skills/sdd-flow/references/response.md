@@ -43,7 +43,11 @@ Trigger: new session, "đang đâu rồi / làm gì tiếp", or return after sil
 - Subagents do **not** talk to the owner (no form tool there). Only the main agent does.
 - A subagent returns to the main agent in the RS-1 frame plus `Việc được giao:` and, in place of "Cần bạn", `Câu hỏi mở: Q-xxx — <question> — đề xuất: <option>`.
 - The main agent **merges, never forwards verbatim**: who did what at the level needed, dedupe questions, keep the evidence, turn Q-xxx into one HIL form at the next interactive moment.
+- Keep the subagent report short (default <= 20 lines, a skill default, not measured): detail goes into a log or evidence file and the report gives its path, so the main context is not flooded.
 - Background run: do not block; write Q-xxx to STATE "Open questions", continue independent work.
+
+## RS-6 Notification budget
+Start quiet. Message the owner only for: a finished slice with a result, a decision needed, a blocker, a milestone end, or when asked. No "starting..." or "still working" messages; merge queued updates into one frame. The owner can ask for more or fewer updates; record that preference in STATE and follow it.
 
 ## Non-technical owners
 Also follow `plain-language.md`. "Đang ở" in plain words ("đang làm màn hình tạo đơn"), no REQ/TASK ids in chat.

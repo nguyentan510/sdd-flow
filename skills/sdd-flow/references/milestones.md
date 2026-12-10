@@ -1,5 +1,5 @@
 # Milestones: split, run, close, compress (T2)
-Read when you create the roadmap, open a milestone, close one, or a file passes its cap. Terms and caps: `references/layout.md`.
+Read when you create the roadmap, open a milestone, close one, or a file passes its cap. Terms and caps: the layout file (linked from SKILL.md 2b).
 
 ## Split (at Specify, after the user approved the spec)
 - A milestone is a slice the user can see working and accept. Size: <= ~25 tasks (tasks.md cap is 40 rows) and about 1-3 weeks. Bigger = split it; never add sub-levels.

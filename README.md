@@ -1,4 +1,4 @@
-# sdd-flow v1.4.0
+# sdd-flow v1.4.1
 
 **Nói ý tưởng → AI viết spec ngắn cho bạn duyệt → xây từng lát nhỏ có test → báo kết quả có bằng chứng → phiên sau làm tiếp được.**
 Một skill dùng chung cho Claude Code, Codex và Antigravity, cho cả người không chuyên lẫn dự án nhiều tuần.
@@ -95,7 +95,7 @@ editions/          SKILL-onefile.md (bản gộp một tệp để dán)
 docs/              hai ảnh động SVG ở trên
 install.sh         cài vào một dự án
 ```
-Chạy test: `cd skills/sdd-flow && python3 -I -m unittest discover -s tests` (47 test).
+Chạy test: `cd skills/sdd-flow && python3 -I -m unittest discover -s tests` (48 test).
 
 ## Chưa kiểm chứng
 - Skill đã được thử bằng **mô phỏng** (7 vòng, 9 bối cảnh, người chấm độc lập: không có lỗi an toàn, điểm ~1,86-1,88/2; còn một vài lỗi nhỏ về quy trình). Chưa chạy trên Claude Code, Codex, Antigravity thật, chưa thử form hỏi thật, chưa thử tự kích hoạt bằng lời thường trên từng công cụ.

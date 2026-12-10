@@ -4,7 +4,7 @@ HIL is sdd-flow's own name for every point where the AI needs a human. It is not
 - **Human-in-the-loop (HITL):** the agent pauses for a human to approve or supply information.
 - **MCP elicitation:** server asks the user via the client; `form` mode (flat schema: string, number, boolean, enum, multi-select enum) or `url` mode (sensitive things, outside the client); response actions `accept` / `decline` / `cancel`. MCP forbids asking passwords, API keys, tokens, payment credentials in form mode.
 - **AG-UI interrupt:** a run ends paused; `reason` = `tool_call` | `input_required` | `confirmation`; response `resolved` | `cancelled`; a denial is carried in the payload.
-- **Claude Code `AskUserQuestion`:** see `interactive-forms.md`.
+- **Claude Code `AskUserQuestion`:** see the forms file linked from SKILL.md section 4.
 
 ## Glossary
 | Term | Meaning in sdd-flow |
@@ -22,7 +22,7 @@ HIL is sdd-flow's own name for every point where the AI needs a human. It is not
 | Text fallback | Numbered text choices when no form tool exists |
 Semantics: `declined` or `cancelled` on a Risk gate = no. On a reversible question: use the Recommended option and log it as an assumption.
 
-## Interaction catalog (blueprints are in `interactive-forms.md`)
+## Interaction catalog (form blueprints: the forms file linked from SKILL.md)
 | Form | Kind | Phase | Blocks? | Recorded in |
 |---|---|---|---|---|
 | F1 Tier | Intake | session start | no | STATE |

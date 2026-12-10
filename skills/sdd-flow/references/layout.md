@@ -1,5 +1,5 @@
 # sdd-flow standard (layout v2): terms, tree, names, IDs, traceability, reading budget
-This file is normative for every T2 project and the naming of T1. Milestone lifecycle: `references/milestones.md`. More than one person or model: `references/team.md`.
+This file is normative for every T2 project and the naming of T1. Milestone lifecycle and team mode have their own files, both linked from SKILL.md section 2b.
 
 ## 1. Terms (one meaning each; use exactly these words in files)
 | Term | Meaning |
