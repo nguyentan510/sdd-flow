@@ -8,3 +8,4 @@ Trigger: no repo, no technical vocabulary, or the user says they are not a devel
 - Approval gate: before coding, show a one-page summary: "The app will let you... / It will not... / What you will see when done / What it needs to run (accounts, cost only from facts given)". Proceed only on an explicit yes. Repeat the gate before spending, publishing or deleting.
 - Final report template: **Works now** / **Works partly** / **Stuck** (maps to VERIFIED / PARTIAL / BLOCKED); how to open it in 1-2 steps; what is not done; what it costs to run (only known figures, else "chưa đủ dữ liệu"); 3 next choices. Technical details go in an appendix.
 - Failure message: what happened, what it means for you, my recommendation, the one decision I need.
+- Every message follows the response frame (`response.md`): where we are in plain words, what is done, what is next, what you need to decide with my recommendation. Never end with an open question like "bạn muốn gì tiếp?".

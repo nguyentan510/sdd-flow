@@ -11,4 +11,4 @@ Verdict rule: any in-scope REQ with a FAIL, any unlinked FAIL, or any critical b
 Lint/test failures that already existed before your change: record them as FAIL checks with the note "pre-existing" in the report and ask the user (F5) whether to fix or baseline them; do not hide them or change lint config to pass.
 6. Before any push, deploy, publish, spend or delete, ask with form F4 (`references/interactive-forms.md`); no answer means no.
 7. T2: when the verdict is VERIFIED, close the milestone (`references/milestones.md` "Close": user acceptance, summary, archive, roadmap, STATE).
-8. Report in the user's language; non-technical users get Works / Works partly / Stuck (see `references/plain-language.md`). Update STATE.md.
+8. Report in the user's language, in the RS-1 frame (`references/response.md`; "Tiếp theo" = STATE Next action); non-technical users get Works / Works partly / Stuck (see `references/plain-language.md`). Update STATE.md.

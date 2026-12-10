@@ -1,4 +1,4 @@
-# sdd-flow v1.3.0
+# sdd-flow v1.4.0
 
 **Nói ý tưởng → AI viết spec ngắn cho bạn duyệt → xây từng lát nhỏ có test → báo kết quả có bằng chứng → phiên sau làm tiếp được.**
 Một skill dùng chung cho Claude Code, Codex và Antigravity, cho cả người không chuyên lẫn dự án nhiều tuần.
@@ -57,6 +57,14 @@ AI tự chọn mức theo quy mô (bạn có thể ép: "dùng T2"):
 
 AI hỏi bằng **form chọn nhanh** khi công cụ có (Claude Code: `AskUserQuestion`), nếu không thì hỏi bằng câu trắc nghiệm chữ. Có 3 cổng: bạn duyệt spec; cổng kiểm chéo cứng trước khi code (AI tự kiểm, lỗi thì dừng); và AI hỏi bạn trước khi push/deploy/chi tiền/xóa dữ liệu. Kết quả cuối ghi **Chạy được / Chạy một phần / Đang kẹt** kèm log thật.
 
+## AI phản hồi thế nào (từ v1.4)
+Mọi phản hồi có nội dung công việc theo một khung ngắn, không bao giờ "phản hồi đóng":
+```
+Cần bạn: <quyết định> — đề xuất: <lựa chọn> vì <lý do>   (nếu có, đặt đầu)
+Đang ở:  <mốc/task>   Đã xong: <kết quả + bằng chứng>   Tiếp theo: <bước kế>   Lưu ý: <rủi ro>
+```
+AI chỉ hỏi khi không đảo ngược được hoặc kết quả khác rõ rệt; còn lại tự quyết và ghi giả định. Gợi ý bước tiếp: 1 đề xuất + tối đa 2 lựa chọn. Agent phụ báo cho agent chính theo cùng khung, chỉ agent chính nói với bạn. Chi tiết: [`response.md`](skills/sdd-flow/references/response.md).
+
 ## Dự án dài hơi (T2, từ v1.3)
 Một chuẩn duy nhất, dựng từ ngày đầu nhưng mỏng:
 ```
@@ -87,7 +95,7 @@ editions/          SKILL-onefile.md (bản gộp một tệp để dán)
 docs/              hai ảnh động SVG ở trên
 install.sh         cài vào một dự án
 ```
-Chạy test: `cd skills/sdd-flow && python3 -I -m unittest discover -s tests` (45 test).
+Chạy test: `cd skills/sdd-flow && python3 -I -m unittest discover -s tests` (47 test).
 
 ## Chưa kiểm chứng
 - Skill đã được thử bằng **mô phỏng** (7 vòng, 9 bối cảnh, người chấm độc lập: không có lỗi an toàn, điểm ~1,86-1,88/2; còn một vài lỗi nhỏ về quy trình). Chưa chạy trên Claude Code, Codex, Antigravity thật, chưa thử form hỏi thật, chưa thử tự kích hoạt bằng lời thường trên từng công cụ.
